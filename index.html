@@ -264,7 +264,7 @@
           <div class="space-y-3">
             <div class="flex items-center justify-between">
               <span class="text-xs font-semibold text-slate-300"><span data-i18n="lblChoices">Participation & Legion Selection</span> <span class="text-rose-400">*</span></span>
-              <span class="text-[11px] text-amber-400 font-semibold" data-i18n="multiHint">Max 1 per Legion</span>
+              <span class="text-[11px] text-amber-400 font-semibold" data-i18n="multiHint">Max 1 Main • Can Sub other Legion</span>
             </div>
 
             <!-- Legion 1 -->
@@ -1020,7 +1020,7 @@
           lblNick: 'In-Game Name',
           idHint: 'Numeric Game ID (6–15 digits) permanently tracks your attendance rate even if you rename.',
           lblChoices: 'Participation & Legion Selection',
-          multiHint: 'Max 1 per Legion',
+          multiHint: 'Max 1 Main • Can Sub other Legion',
           grpL1: 'LEGION 1', grpL2: 'LEGION 2',
           optL1Main: 'Legion 1 - Main', optL1Sub: 'Legion 1 - Sub',
           optL2Main: 'Legion 2 - Main', optL2Sub: 'Legion 2 - Sub',
@@ -1439,7 +1439,7 @@
           lblNick: '遊戲暱稱 (In-Game Name)',
           idHint: '遊戲 ID 限填 6～15 碼純數字，用於永久綁定出勤率紀錄（改名也不會遺失）。',
           lblChoices: '參與意向與軍團選擇',
-          multiHint: '可複選兩團 • 每團限選1項',
+          multiHint: '最多1個正式 • 可兼報另一團替補',
           grpL1: '軍團 1 (LEGION 1)', grpL2: '軍團 2 (LEGION 2)',
           optL1Main: '軍團 1 - 正式', optL1Sub: '軍團 1 - 替補',
           optL2Main: '軍團 2 - 正式', optL2Sub: '軍團 2 - 替補',
@@ -1546,7 +1546,7 @@
           lblNick: '游戏昵称 (In-Game Name)',
           idHint: '游戏 ID 限填 6～15 位纯数字，用于永久绑定出勤率记录（改名也不会丢失）。',
           lblChoices: '参与意向与军团选择',
-          multiHint: '可复选两团 • 每团限选1项',
+          multiHint: '最多1个正式 • 可兼报另一团替补',
           grpL1: '军团 1 (LEGION 1)', grpL2: '军团 2 (LEGION 2)',
           optL1Main: '军团 1 - 正式', optL1Sub: '军团 1 - 替补',
           optL2Main: '军团 2 - 正式', optL2Sub: '军团 2 - 替补',
@@ -2919,11 +2919,16 @@
           } else {
             var noneCb = document.querySelector('.choice-cb[value="none"]');
             if (noneCb) noneCb.checked = false;
-            var conflict = { l1_main: 'l1_sub', l1_sub: 'l1_main', l2_main: 'l2_sub', l2_sub: 'l2_main' }[v];
-            if (conflict) {
-              var cEl = document.querySelector('.choice-cb[value="' + conflict + '"]');
+            var conflicts = {
+              l1_main: ['l1_sub', 'l2_main'],
+              l1_sub: ['l1_main'],
+              l2_main: ['l2_sub', 'l1_main'],
+              l2_sub: ['l2_main']
+            }[v] || [];
+            conflicts.forEach(function(cv) {
+              var cEl = document.querySelector('.choice-cb[value="' + cv + '"]');
               if (cEl) cEl.checked = false;
-            }
+            });
           }
         });
       });
@@ -2946,6 +2951,10 @@
         var choices = Array.from(document.querySelectorAll('.choice-cb:checked')).map(function(c) { return c.value; });
         if (!choices.length) {
           toast(lang === 'zh' ? '⚠️ 請至少選擇一項參與選項' : '⚠️ Please select at least one option.');
+          return;
+        }
+        if (choices.indexOf('l1_main') !== -1 && choices.indexOf('l2_main') !== -1) {
+          toast(lang === 'zh' ? '⚠️ 同一個活動最多只能報名一個軍團的正式名單' : (lang === 'zh_cn' ? '⚠️ 同一个活动最多只能报名一个军团的正式名单' : '⚠️ You can only register as Main for one Legion per event.'));
           return;
         }
         lastSubmitMs = Date.now();
