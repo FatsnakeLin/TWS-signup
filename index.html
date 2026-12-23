@@ -3458,9 +3458,11 @@
           var rEnt = state.events[rEvtId].entries.find(function(x) { return x.gameId === rUid; });
           if (rEnt) {
             if (!rEnt.rollCalls) rEnt.rollCalls = {};
-            rEnt.rollCalls[rLeg] = rVal;
-            rEnt.rollCall = rVal;
-            addLog('Mark ' + rEvtId + ' ' + rLeg.toUpperCase() + ': ' + rEnt.nickname + ' (' + rUid + ') → ' + rVal);
+            var curVal = rEnt.rollCalls[rLeg] || rEnt.rollCall || 'pending';
+            var nextVal = (curVal === rVal) ? 'pending' : rVal;
+            rEnt.rollCalls[rLeg] = nextVal;
+            rEnt.rollCall = nextVal;
+            addLog('Mark ' + rEvtId + ' ' + rLeg.toUpperCase() + ': ' + rEnt.nickname + ' (' + rUid + ') → ' + nextVal);
             saveState();
             refreshUI();
             if (!$('adminModal').classList.contains('hidden')) { loadAdminEventForm(adminTab, true); renderLogs(); }
