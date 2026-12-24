@@ -945,11 +945,25 @@
       }
 
       var KEY_LANG = 'tdh_ui_lang_v1';
+      function detectDeviceLang() {
+        var supported = ['en', 'de', 'ko', 'ja', 'zh', 'zh_cn', 'fr', 'es', 'pt', 'ar', 'tr', 'it', 'pl', 'th', 'id'];
+        var langs = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || navigator.userLanguage || 'en'];
+        for (var i = 0; i < langs.length; i++) {
+          var raw = String(langs[i] || '').toLowerCase();
+          if (raw.indexOf('zh-tw') === 0 || raw.indexOf('zh-hk') === 0 || raw.indexOf('zh-mo') === 0 || raw.indexOf('zh-hant') === 0) return 'zh';
+          if (raw.indexOf('zh-cn') === 0 || raw.indexOf('zh-sg') === 0 || raw.indexOf('zh-hans') === 0 || raw === 'zh') return 'zh_cn';
+          var base = raw.split('-')[0];
+          if (supported.indexOf(base) !== -1) return base;
+        }
+        return 'en';
+      }
       var lang = 'en';
       try {
         var savedLang = localStorage.getItem(KEY_LANG);
-        if (savedLang) lang = savedLang;
-      } catch (e) {}
+        lang = savedLang ? savedLang : detectDeviceLang();
+      } catch (e) {
+        lang = detectDeviceLang();
+      }
       var activeTab = 'tri_alliance';
       var adminTab = 'tri_alliance';
       var role = null; // 'owner' | 'r4' | null
@@ -2753,6 +2767,11 @@
       function renderR4Roster(evt) {
         var rosterCol = $('r4RosterCol');
         if (!rosterCol) return;
+        var prevWinY = window.scrollY || window.pageYOffset || 0;
+        var prevL1El = $('l1RosterScroll');
+        var prevL2El = $('l2RosterScroll');
+        var prevL1Scroll = prevL1El ? prevL1El.scrollTop : 0;
+        var prevL2Scroll = prevL2El ? prevL2El.scrollTop : 0;
         var list = (evt.entries || []).slice();
         if (sortMode === 'attendance') {
           list.sort(function(a, b) {
@@ -2859,7 +2878,7 @@
                     (l1List.length > 0 ? '<button type="button" data-action="settle-legion" data-evt="' + esc(activeTab) + '" data-legion="l1" class="px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-[11px] font-extrabold cursor-pointer">' + (lang === 'zh' ? '結算並清空軍團 1' : 'Settle & Clear L1') + '</button>' : '') +
                   '</div>' +
                 '</div>' +
-                '<div class="overflow-x-auto rounded-xl border border-amber-500/30 bg-slate-950 max-h-[320px]">' +
+                '<div id="l1RosterScroll" class="overflow-x-auto rounded-xl border border-amber-500/30 bg-slate-950 max-h-[320px]">' +
                   '<table class="w-full text-left border-collapse text-xs"><thead><tr class="border-b border-slate-800 bg-slate-900 text-slate-400"><th class="py-2 px-2">#</th><th class="py-2 px-2">Player / Role</th><th class="py-2 px-2">Attendance</th><th class="py-2 px-1.5 text-right">UTC</th><th class="py-2 px-2 text-right">Del</th></tr></thead><tbody class="divide-y divide-slate-800">' +
                     buildLegionTable(l1List, 'l1', lang === 'zh' ? '尚無成員報名軍團 1' : 'No registrations for Legion 1 yet.') +
                   '</tbody></table>' +
@@ -2880,7 +2899,7 @@
                     (l2List.length > 0 ? '<button type="button" data-action="settle-legion" data-evt="' + esc(activeTab) + '" data-legion="l2" class="px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-[11px] font-extrabold cursor-pointer">' + (lang === 'zh' ? '結算並清空軍團 2' : 'Settle & Clear L2') + '</button>' : '') +
                   '</div>' +
                 '</div>' +
-                '<div class="overflow-x-auto rounded-xl border border-sky-500/30 bg-slate-950 max-h-[320px]">' +
+                '<div id="l2RosterScroll" class="overflow-x-auto rounded-xl border border-sky-500/30 bg-slate-950 max-h-[320px]">' +
                   '<table class="w-full text-left border-collapse text-xs"><thead><tr class="border-b border-slate-800 bg-slate-900 text-slate-400"><th class="py-2 px-2">#</th><th class="py-2 px-2">Player / Role</th><th class="py-2 px-2">Attendance</th><th class="py-2 px-1.5 text-right">UTC</th><th class="py-2 px-2 text-right">Del</th></tr></thead><tbody class="divide-y divide-slate-800">' +
                     buildLegionTable(l2List, 'l2', lang === 'zh' ? '尚無成員報名軍團 2' : 'No registrations for Legion 2 yet.') +
                   '</tbody></table>' +
@@ -2909,6 +2928,11 @@
               '</div>' +
             '</div>' +
           '</section>';
+        var newL1El = $('l1RosterScroll');
+        var newL2El = $('l2RosterScroll');
+        if (newL1El) newL1El.scrollTop = prevL1Scroll;
+        if (newL2El) newL2El.scrollTop = prevL2Scroll;
+        if (prevWinY > 0) window.scrollTo(0, prevWinY);
       }
 
       function getAttPct(uid) {
