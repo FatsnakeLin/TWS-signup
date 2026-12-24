@@ -2793,11 +2793,19 @@
               var alsoPrefix = lang === 'zh' ? '兼報：' : (lang === 'zh_cn' ? '兼报：' : 'Also: ');
               otherBadgeHtml = ' <span class="inline-block px-1.5 py-0.5 rounded text-[10px] font-semibold ' + otherCls + '">' + alsoPrefix + esc(choiceText(otherChoice)) + '</span>';
             }
+            var src = e.source === 'ingame' ? 'ingame' : 'form';
+            var srcLabel = src === 'ingame'
+              ? (lang === 'zh' ? '遊戲內' : (lang === 'zh_cn' ? '游戏内' : 'In-Game'))
+              : (lang === 'zh' ? '表單' : (lang === 'zh_cn' ? '表单' : 'Form'));
+            var srcCls = src === 'ingame'
+              ? 'bg-orange-500/20 text-orange-300 border border-orange-500/40 hover:bg-orange-500/30'
+              : 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 hover:bg-emerald-500/25';
+            var srcBadgeHtml = ' <button type="button" data-action="toggle-entry-source" data-evt="' + esc(activeTab) + '" data-uid="' + esc(e.gameId) + '" title="' + (lang === 'zh' ? '點擊切換報名來源（表單 / 遊戲內）' : 'Click to toggle source (Form / In-Game)') + '" class="inline-block px-1.5 py-0.5 rounded text-[10px] font-bold cursor-pointer transition ' + srcCls + '">' + esc(srcLabel) + '</button>';
             var pct = getAttPct(e.gameId);
             var st = (e.rollCalls && e.rollCalls[legionPrefix]) ? e.rollCalls[legionPrefix] : (e.rollCall || 'pending');
             return '<tr class="hover:bg-slate-800/40">' +
               '<td class="py-2 px-2 font-mono text-slate-400">' + (i + 1) + '</td>' +
-              '<td class="py-2 px-2"><div class="font-bold text-white">' + esc(e.nickname) + '</div><div class="text-[11px] font-mono text-slate-400">' + esc(e.gameId) + ' • <span class="text-emerald-400">' + pct + '%</span></div><div class="mt-0.5 flex flex-wrap items-center gap-1"><span class="px-1.5 py-0.5 rounded text-[10px] font-bold ' + badgeCls + '">' + esc(choiceText(roleChoice)) + '</span>' + otherBadgeHtml + (e.note ? ' <span class="text-[10px] text-slate-400">' + esc(e.note) + '</span>' : '') + '</div></td>' +
+              '<td class="py-2 px-2"><div class="font-bold text-white">' + esc(e.nickname) + '</div><div class="text-[11px] font-mono text-slate-400">' + esc(e.gameId) + ' • <span class="text-emerald-400">' + pct + '%</span></div><div class="mt-0.5 flex flex-wrap items-center gap-1"><span class="px-1.5 py-0.5 rounded text-[10px] font-bold ' + badgeCls + '">' + esc(choiceText(roleChoice)) + '</span>' + srcBadgeHtml + otherBadgeHtml + (e.note ? ' <span class="text-[10px] text-slate-400">' + esc(e.note) + '</span>' : '') + '</div></td>' +
               '<td class="py-2 px-2">' +
                 '<div class="flex flex-wrap gap-1">' +
                   '<button type="button" data-action="roster-rc-mark" data-evt="' + esc(activeTab) + '" data-uid="' + esc(e.gameId) + '" data-legion="' + esc(legionPrefix) + '" data-val="attended" class="px-1.5 py-1 rounded text-[10px] font-bold cursor-pointer ' + (st === 'attended' ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-300 hover:bg-slate-700') + '">' + (lang === 'zh' ? '出席' : 'Att') + '</button>' +
@@ -2881,6 +2889,25 @@
             ) : '') +
 
             noneHtml +
+
+            '<!-- R4 Quick-Add (In-Game Request) -->' +
+            '<div class="rounded-xl border border-orange-500/30 bg-slate-950/90 p-3 space-y-2">' +
+              '<div class="flex flex-wrap items-center justify-between gap-1 text-xs">' +
+                '<span class="font-bold text-orange-300">' + (lang === 'zh' ? '➕ R4 手動補登（遊戲內申請）' : (lang === 'zh_cn' ? '➕ R4 手动补登（游戏内申请）' : '➕ R4 Quick-Add (In-Game Request)')) + '</span>' +
+                '<span class="text-[10px] text-slate-400">' + (lang === 'zh' ? '預設標記為「遊戲內」' : 'Auto-tagged as In-Game') + '</span>' +
+              '</div>' +
+              '<div class="flex flex-wrap items-center gap-1.5 text-xs">' +
+                '<input type="text" id="r4AddUid" maxlength="15" inputmode="numeric" placeholder="UID" class="w-28 rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-1.5 font-mono text-white outline-none focus:border-orange-500" />' +
+                '<input type="text" id="r4AddNick" maxlength="24" placeholder="' + (lang === 'zh' ? '遊戲暱稱' : 'Nickname') + '" class="flex-1 min-w-[110px] rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-white outline-none focus:border-orange-500" />' +
+                '<select id="r4AddChoice" class="rounded-lg bg-slate-900 border border-slate-700 px-2 py-1.5 text-white outline-none focus:border-orange-500">' +
+                  '<option value="l1_main">' + esc(t('optL1Main')) + '</option>' +
+                  '<option value="l1_sub">' + esc(t('optL1Sub')) + '</option>' +
+                  '<option value="l2_main">' + esc(t('optL2Main')) + '</option>' +
+                  '<option value="l2_sub">' + esc(t('optL2Sub')) + '</option>' +
+                '</select>' +
+                '<button type="button" data-action="r4-quick-add" data-evt="' + esc(activeTab) + '" class="px-3 py-1.5 rounded-lg bg-orange-500 hover:bg-orange-400 text-slate-950 font-extrabold cursor-pointer shrink-0">' + (lang === 'zh' ? '+ 加入名單' : '+ Add') + '</button>' +
+              '</div>' +
+            '</div>' +
           '</section>';
       }
 
@@ -2977,6 +3004,7 @@
           choices: choices,
           note: $('inputNote').value.trim(),
           timestamp: nowIso,
+          source: 'form',
           rollCall: idx >= 0 ? (evt.entries[idx].rollCall || 'pending') : 'pending'
         };
         if (idx >= 0) evt.entries[idx] = record;
@@ -3148,7 +3176,7 @@
             '<td class="py-2 px-3 font-mono text-slate-300">' + esc(m.gameId) + '</td>' +
             '<td class="py-2 px-3 font-bold text-white">' + esc(m.nickname) + '</td>' +
             '<td class="py-2 px-3 font-mono font-bold text-emerald-400">' + pct + '%</td>' +
-            '<td class="py-2 px-3 text-center font-mono text-slate-300">' + (m.attended || 0) + ' / ' + (m.noShow || 0) + ' / ' + (m.excused || 0) + '</td>' +
+            '<td class="py-2 px-3 text-center font-mono text-slate-300">' + (m.attended || 0) + ' / ' + (m.noShow || 0) + ' / ' + (m.excused || 0) + '<div class="text-[10px] text-slate-400 mt-0.5">' + (lang === 'zh' ? '表單 ' : 'F ') + (m.formCount || 0) + ' • ' + (lang === 'zh' ? '遊戲內 ' : 'IG ') + (m.ingameCount || 0) + '</div></td>' +
             '<td class="py-2 px-3 text-right"><button type="button" data-action="ask-del-member" data-uid="' + esc(m.gameId) + '" class="px-2 py-1 rounded bg-rose-500/20 text-rose-300 border border-rose-500/30 text-[11px] font-bold cursor-pointer">Delete</button></td>' +
           '</tr>';
         }).join('') : '<tr><td colspan="5" class="py-6 text-center text-slate-500">No member records found.</td></tr>';
@@ -3173,8 +3201,15 @@
           var recs = a.records || [];
           var detailHtml = recs.length ? recs.map(function(r) {
             var st = r.status || 'attended';
+            var rSrc = r.source === 'ingame' ? 'ingame' : 'form';
+            var rSrcLbl = rSrc === 'ingame'
+              ? (lang === 'zh' ? '遊戲內' : (lang === 'zh_cn' ? '游戏内' : 'In-Game'))
+              : (lang === 'zh' ? '表單' : (lang === 'zh_cn' ? '表单' : 'Form'));
+            var rSrcCls = rSrc === 'ingame'
+              ? 'bg-orange-500/20 text-orange-300 border border-orange-500/40'
+              : 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/35';
             return '<div class="py-1.5 px-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/80 text-[11px]">' +
-              '<div><span class="font-bold text-white">' + esc(r.nickname) + '</span> <span class="font-mono text-slate-400">(' + esc(r.gameId) + ')</span></div>' +
+              '<div class="flex flex-wrap items-center gap-1.5"><span class="font-bold text-white">' + esc(r.nickname) + '</span> <span class="font-mono text-slate-400">(' + esc(r.gameId) + ')</span><button type="button" data-action="arc-toggle-source" data-arc-id="' + esc(a.id) + '" data-uid="' + esc(r.gameId) + '" class="px-1.5 py-0.5 rounded text-[10px] font-bold cursor-pointer ' + rSrcCls + '">' + esc(rSrcLbl) + '</button></div>' +
               '<div class="flex gap-1">' +
                 '<button type="button" data-action="arc-rc-edit" data-arc-id="' + esc(a.id) + '" data-uid="' + esc(r.gameId) + '" data-val="attended" class="px-1.5 py-0.5 rounded text-[10px] font-bold cursor-pointer ' + (st === 'attended' ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-400 hover:bg-slate-700') + '">' + (lang === 'zh' ? '出席' : 'Att') + '</button>' +
                 '<button type="button" data-action="arc-rc-edit" data-arc-id="' + esc(a.id) + '" data-uid="' + esc(r.gameId) + '" data-val="noshow" class="px-1.5 py-0.5 rounded text-[10px] font-bold cursor-pointer ' + (st === 'noshow' ? 'bg-rose-500 text-white' : 'bg-slate-800 text-slate-400 hover:bg-slate-700') + '">' + (lang === 'zh' ? '缺席' : 'NS') + '</button>' +
@@ -3460,6 +3495,94 @@
         } else if (act === 'close-success') {
           $('successModal').classList.add('hidden');
           $('successModal').classList.remove('flex');
+        } else if (act === 'toggle-entry-source') {
+          if (!role) return;
+          var sEvtId = el.getAttribute('data-evt') || activeTab;
+          var sUid = el.getAttribute('data-uid');
+          var sEnt = state.events[sEvtId].entries.find(function(x) { return x.gameId === sUid; });
+          if (sEnt) {
+            var curSrc = sEnt.source === 'ingame' ? 'ingame' : 'form';
+            var nextSrc = curSrc === 'form' ? 'ingame' : 'form';
+            sEnt.source = nextSrc;
+            addLog('Toggle source ' + sEvtId + ': ' + sEnt.nickname + ' (' + sUid + ') → ' + (nextSrc === 'ingame' ? 'In-Game' : 'Form'));
+            saveState();
+            refreshUI();
+            if (!$('adminModal').classList.contains('hidden')) renderLogs();
+          }
+        } else if (act === 'r4-quick-add') {
+          if (!role) return;
+          var qaEvtId = el.getAttribute('data-evt') || activeTab;
+          var qaEvt = state.events[qaEvtId];
+          var qaUid = ($('r4AddUid') ? $('r4AddUid').value : '').trim();
+          var qaNick = ($('r4AddNick') ? $('r4AddNick').value : '').trim();
+          var qaChoice = $('r4AddChoice') ? $('r4AddChoice').value : 'l1_main';
+          if (!/^\d{6,15}$/.test(qaUid)) {
+            toast(lang === 'zh' ? '⚠️ UID 必須為 6～15 碼純數字' : '⚠️ UID must be 6–15 digits');
+            return;
+          }
+          if (!qaNick) {
+            toast(lang === 'zh' ? '⚠️ 請輸入遊戲暱稱' : '⚠️ Please enter player nickname');
+            return;
+          }
+          var qaIdx = qaEvt.entries.findIndex(function(x) { return x.gameId === qaUid; });
+          if (qaIdx >= 0) {
+            var ex = qaEvt.entries[qaIdx];
+            var ch = (ex.choices || []).slice();
+            if (qaChoice === 'l1_main') ch = ch.filter(function(c) { return c !== 'l1_sub' && c !== 'l2_main' && c !== 'none'; });
+            else if (qaChoice === 'l1_sub') ch = ch.filter(function(c) { return c !== 'l1_main' && c !== 'none'; });
+            else if (qaChoice === 'l2_main') ch = ch.filter(function(c) { return c !== 'l2_sub' && c !== 'l1_main' && c !== 'none'; });
+            else if (qaChoice === 'l2_sub') ch = ch.filter(function(c) { return c !== 'l2_main' && c !== 'none'; });
+            if (ch.indexOf(qaChoice) === -1) ch.push(qaChoice);
+            ex.nickname = qaNick;
+            ex.choices = ch;
+            ex.source = 'ingame';
+          } else {
+            qaEvt.entries.push({
+              gameId: qaUid,
+              nickname: qaNick,
+              choices: [qaChoice],
+              note: '',
+              timestamp: new Date().toISOString(),
+              source: 'ingame',
+              rollCall: 'pending'
+            });
+          }
+          if (!state.directory[qaUid]) {
+            state.directory[qaUid] = { gameId: qaUid, nickname: qaNick, attended: 0, noShow: 0, excused: 0, formCount: 0, ingameCount: 0, history: [] };
+          } else {
+            state.directory[qaUid].nickname = qaNick;
+          }
+          addLog('R4 Quick-Add (In-Game): ' + qaNick + ' (' + qaUid + ') → ' + choiceText(qaChoice));
+          saveState();
+          refreshUI();
+          if (!$('adminModal').classList.contains('hidden')) renderLogs();
+          toast(lang === 'zh' ? '✅ 已補登（遊戲內）至名單' : '✅ Added (In-Game) to roster');
+        } else if (act === 'arc-toggle-source') {
+          if (!role) return;
+          var asArcId = el.getAttribute('data-arc-id');
+          openArchiveIds[asArcId] = true;
+          var asUid = el.getAttribute('data-uid');
+          var asObj = (state.archive || []).find(function(x) { return x.id === asArcId; });
+          if (asObj && asObj.records) {
+            var asRec = asObj.records.find(function(r) { return r.gameId === asUid; });
+            if (asRec) {
+              var oldS = asRec.source === 'ingame' ? 'ingame' : 'form';
+              var newS = oldS === 'form' ? 'ingame' : 'form';
+              asRec.source = newS;
+              var dmS = state.directory[asUid];
+              if (dmS) {
+                if (oldS === 'ingame') dmS.ingameCount = Math.max(0, (dmS.ingameCount || 0) - 1);
+                else dmS.formCount = Math.max(0, (dmS.formCount || 0) - 1);
+                if (newS === 'ingame') dmS.ingameCount = (dmS.ingameCount || 0) + 1;
+                else dmS.formCount = (dmS.formCount || 0) + 1;
+              }
+              addLog('Toggle archive source ' + asObj.eventName + ': ' + asRec.nickname + ' (' + asUid + ') ' + oldS + ' → ' + newS);
+              saveState();
+              renderDirectory();
+              renderArchive();
+              renderLogs();
+            }
+          }
         } else if (act === 'roster-rc-mark') {
           if (!role) return;
           var rEvtId = el.getAttribute('data-evt') || activeTab;
@@ -3500,8 +3623,11 @@
             else m.excused = (m.excused || 0) + 1;
             m.history = m.history || [];
             m.history.push({ eventName: slTitle + ' (' + slLegLabel + ')', date: slDateStr, status: st });
+            var eSrc = ent.source === 'ingame' ? 'ingame' : 'form';
+            if (eSrc === 'ingame') m.ingameCount = (m.ingameCount || 0) + 1;
+            else m.formCount = (m.formCount || 0) + 1;
             state.directory[ent.gameId] = m;
-            arcRecs.push({ gameId: ent.gameId, nickname: ent.nickname, status: st });
+            arcRecs.push({ gameId: ent.gameId, nickname: ent.nickname, status: st, source: eSrc });
           });
           state.archive.unshift({
             id: 'arc_' + Date.now() + '_' + slLeg,
@@ -3554,13 +3680,14 @@
             toast(lang === 'zh' ? '⚠️ 此 UID 已在這筆封存紀錄中' : '⚠️ UID already exists in this archive');
             return;
           }
-          addArcObj.records.push({ gameId: newUid, nickname: newNick, status: newSt });
+          addArcObj.records.push({ gameId: newUid, nickname: newNick, status: newSt, source: 'ingame' });
           addArcObj.count = addArcObj.records.length;
           var dmAdd = state.directory[newUid] || { gameId: newUid, nickname: newNick, attended: 0, noShow: 0, excused: 0, history: [] };
           dmAdd.nickname = newNick;
           if (newSt === 'attended') dmAdd.attended = (dmAdd.attended || 0) + 1;
           else if (newSt === 'noshow') dmAdd.noShow = (dmAdd.noShow || 0) + 1;
           else dmAdd.excused = (dmAdd.excused || 0) + 1;
+          dmAdd.ingameCount = (dmAdd.ingameCount || 0) + 1;
           dmAdd.history = dmAdd.history || [];
           dmAdd.history.push({ eventName: addArcObj.eventName + (addArcObj.legionLabel ? ' (' + addArcObj.legionLabel + ')' : ''), date: addArcObj.settledAt, status: newSt });
           state.directory[newUid] = dmAdd;
